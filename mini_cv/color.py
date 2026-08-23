@@ -12,6 +12,8 @@ def to_gray_mean(img):
     图像是 H×W×3 的数组，把 R、G、B 三个值平均。
     gray = (R + G + B) / 3
     """
+    r, g, b = img[:, :, 0], img[:, :, 1], img[:, :, 2]
+    gray = 0.333 * r + 0.333 * g + 0.333 * b
     return img.mean(axis=2).astype(np.uint8)
 
 
