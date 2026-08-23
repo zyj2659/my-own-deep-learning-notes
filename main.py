@@ -31,47 +31,37 @@ if __name__ == '__main__':
     img = cv2.imread(r'test_images/123.png')
     g_weighted = to_gray_weighted(img)   # 灰度化，得到灰度图
 
-    # 1) 高斯模糊
+    # 缩小图：大核卷积在大图上手写 for 循环会非常慢，缩小后快、效果也看得清
+    small = cv2.resize(g_weighted, (400, 300))
+
+    # 1) 高斯模糊（小核 3×3，轻微）
     gk = gaussian_kernel()
-    img_goh = convolve2d(g_weighted, gk)
+    img_goh = convolve2d(small, gk)
 
-    # 2) 均值模糊（换变量名 bk，别和函数 box_kernel 同名）
-    bk = box_kernel()
-    img_box = convolve2d(g_weighted, bk)
+    # 2) 均值模糊 · 小核 3×3
+    bk_small = box_kernel(3)
+    img_box3 = convolve2d(small, bk_small)
 
-    # 3) 拉普拉斯锐化核：提取边缘（效果最明显！）
-    #     中心是 4，四周是 -1，总和 = 0
-    #     → 平坦区域算出来是 0（黑），边缘处算出来非 0（亮）
-    lap = np.array([[0, -1, 0],
-                    [-1, 4, -1],
-                    [0, -1, 0]], dtype=np.float64)
-    img_edge = convolve2d(g_weighted, lap)
-    # 卷积结果有正有负，取绝对值并裁剪到 0~255 才好显示
-    img_edge_show = np.clip(np.abs(img_edge), 0, 255).astype(np.uint8)
+    # 3) 均值模糊 · 大核 15×15（明显更糊！）
+    bk_big = box_kernel(15)
+    img_box15 = convolve2d(small, bk_big)
 
-    # 验证：打印 shape，看卷积后是不是每个维度小 2
-    print("灰度图 shape:", g_weighted.shape)
-    print("卷积后 shape:", img_goh.shape, "  <- 每个维度少 2")
+    # 验证：核越大，输出小得越多（3×3 小 2，15×15 小 14）
+    print("缩小后灰度图 shape:", small.shape)
+    print("3×3 卷积后 shape  :", img_goh.shape, "  <- 每个维度小 2")
+    print("15×15 卷积后 shape:", img_box15.shape, "  <- 每个维度小 14")
 
     # 显示结果
-    plt.imshow(cv2.cvtColor(img, cv2.COLOR_BGR2RGB))
-    plt.title("原图")
+    plt.imshow(small, cmap="gray")
+    plt.title("缩小后的灰度图")
     plt.show()
 
-    plt.imshow(g_weighted, cmap="gray")
-    plt.title("灰度图")
+    plt.imshow(img_box3, cmap="gray")
+    plt.title("均值模糊 3×3")
     plt.show()
 
-    plt.imshow(img_goh, cmap="gray")
-    plt.title("高斯模糊")
-    plt.show()
-
-    plt.imshow(img_box, cmap="gray")
-    plt.title("均值模糊")
-    plt.show()
-
-    plt.imshow(img_edge_show, cmap="gray")
-    plt.title("拉普拉斯锐化（勾出边缘）")
+    plt.imshow(img_box15, cmap="gray")
+    plt.title("均值模糊 15×15（更糊）")
     plt.show()
 
 # 访问 https://www.jetbrains.com/help/pycharm/ 获取 PyCharm 帮助
