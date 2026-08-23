@@ -28,7 +28,7 @@ def to_gray_weighted(img):
     return gray.astype(np.uint8)
 
 
-def binarize(gray, threshold=127):
+def binarize(gray, threshold):
     """二值化：像素 >= 阈值 变 255（白），否则变 0（黑）。
 
     gray: 单通道灰度图（H×W）
