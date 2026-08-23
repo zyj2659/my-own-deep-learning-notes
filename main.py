@@ -22,14 +22,16 @@ def print_hi(name):
 if __name__ == '__main__':
     img = cv2.imread(r'test_images/123.png')
     g_weighted = to_gray_weighted(img)   # 灰度化，得到灰度图
-
-    edge_plot=canny_simple(g_weighted)
+    edge_plot=sobel(g_weighted)
+    edge_plot=canny_simple(edge_plot)
     # 1) 高斯模糊（小核 3×3，轻微）
+
 
 
     # 显示结果
     plt.imshow(edge_plot, cmap="gray")
     plt.show()
+
 
 
 # 访问 https://www.jetbrains.com/help/pycharm/ 获取 PyCharm 帮助
