@@ -2,13 +2,8 @@
 
 # 按 Shift+F10 执行或将其替换为您的代码。
 # 按 双击 Shift 在所有地方搜索类、文件、工具窗口、操作和设置。
-import cv2
 import numpy as np
-import matplotlib.pyplot as plt
-from mini_cv.color import to_gray_mean, to_gray_weighted, binarize
-from mini_cv.histogram import histogram, otsu_threshold
-from mini_cv.filters import convolve2d, box_kernel, gaussian_kernel
-from mini_cv.edge import sobel, canny_simple
+import torch
 
 
 def print_hi(name):
@@ -20,17 +15,20 @@ def print_hi(name):
 
 # 按间距中的绿色按钮以运行脚本。
 if __name__ == '__main__':
-    img = cv2.imread(r'test_images/123.png')
-    g_weighted = to_gray_weighted(img)   # 灰度化，得到灰度图
-    edge_plot=sobel(g_weighted)
-    edge_plot=canny_simple(edge_plot)
-    # 1) 高斯模糊（小核 3×3，轻微）
+    a = np.arange(12).reshape(3, 4)
+    b = torch.arange(12).reshape(3, 4).float()
+    print(a.sum(axis=0))  # 每列求和
+    print(a.mean(axis=1))  # 每行平均
+    print(a[a > 5])  # 布尔索引
 
+    print(b.sum(dim=0))  # 每列求和
+    print(b.mean(dim=1))  # 每行平均
+    print(b[b > 5])  # 布尔索引
 
-
-    # 显示结果
-    plt.imshow(edge_plot, cmap="gray")
-    plt.show()
+    a = np.array([1.0, 2.0, 3.0])
+    t = torch.from_numpy(a)
+    t[0] = 100
+    print(a)  # 这里输出什么？
 
 
 
