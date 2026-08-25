@@ -1,51 +1,67 @@
-# 这是一个示例 Python 脚本。
-
-# 按 Shift+F10 执行或将其替换为您的代码。
-# 按 双击 Shift 在所有地方搜索类、文件、工具窗口、操作和设置。
 import torch
 import torch.nn as nn
 from sklearn.datasets import load_digits
 from sklearn.model_selection import train_test_split
 
-# 1. 加载数据（主线①用过同一个数据集）
 digits = load_digits()
-X = torch.tensor(digits.data, dtype=torch.float32)   # (1797, 64) 已展平的像素
-y = torch.tensor(digits.target, dtype=torch.long)    # 标签 0~9（分类标签用 long）
-
+X = torch.tensor(digits.images, dtype=torch.float32).unsqueeze(1)
+y = torch.tensor(digits.target, dtype=torch.long)
 X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
-print(f"训练集 {X_train.shape[0]} 张 | 测试集 {X_test.shape[0]} 张")
+
+
+class Net(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.backbone = nn.Sequential(
+            nn.Conv2d(1, 16, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2),
+            nn.Conv2d(16, 32, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2),
+            nn.Flatten(),
+            nn.Linear(128, 10),
+        )
+        self.p=333
+
+    def forward(self, x):
+        return self.backbone(x)
 
 
 
 
-model = nn.Sequential(
-    nn.Linear(64, 300),   # 64 像素 → 128 神经元
-    nn.ReLU(),
-    nn.Linear(300, 10),   # 128 → 10 个类别分数
-)
 
-# 3. 分类用交叉熵 + Adam
-loss_fn = nn.CrossEntropyLoss()
-optimizer = torch.optim.Adam(model.parameters(), lr=0.001)
+class Trainer:
+    def __init__(self, model, **kwargs):
+        self.model = model
+        self.loss_fn = kwargs.get('loss_fn', nn.CrossEntropyLoss())
+        lr = kwargs.get('lr', 0.001)
+        self.optimizer = torch.optim.Adam(model.parameters(), lr=lr)
+        self.tt=222
+
+    def train(self, X, y, **kwargs):
+        epochs = kwargs.get('epochs', 200)
+        log_every = kwargs.get('log_every', 40)
+        tt = kwargs.get('tt')
+        print(tt)
+        for epoch in range(epochs):
+            y_pred = self.model(X)
+            loss = self.loss_fn(y_pred, y)
+            self.optimizer.zero_grad()
+            loss.backward()
+            self.optimizer.step()
+            if epoch % log_every == 0:
+                print(f"epoch {epoch:3d}: loss={loss.item():.4f}")
+                print(f"epoch {epoch:3d}: acc={self.evaluate(X,y):.4f}")
+
+    def evaluate(self,X,y):
+        with torch.no_grad():
+            pred = self.model(X).argmax(dim=1)
+            acc = (pred == y).float().mean()
+        return acc
+
 
 
 
 
 # 按间距中的绿色按钮以运行脚本。
 if __name__ == '__main__':
-
-    for epoch in range(300):
-        y_pred = model(X_train)
-        loss = loss_fn(y_pred, y_train)
-        optimizer.zero_grad()
-        loss.backward()
-        optimizer.step()
-        if epoch % 50 == 0:
-            print(f"epoch {epoch:3d}: loss={loss.item():.4f}")
-
-    with torch.no_grad():
-        logits = model(X_test)  # 输出 10 个分数
-        pred = logits.argmax(dim=1)  # 取每行最大分数的索引 = 预测的数字
-        acc = (pred == y_test).float().mean()
-    print(f"测试准确率: {acc * 100:.2f}%")
-    print(f"对比：主线① KNN 的准确率是 99%")
+    model = Net()#神经网络层次
+    trainer = Trainer(model)
+    trainer.train(X_train,y_train,epochs=10)
