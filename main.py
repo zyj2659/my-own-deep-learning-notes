@@ -38,7 +38,7 @@ class Trainer:
     def train(self, X, y, **kwargs):
         epochs = kwargs.get('epochs', 200)
         log_every = kwargs.get('log_every', 40)
-        tt = kwargs.get('tt')
+        tt = kwargs.get('tt',111)
         print(tt)
         for epoch in range(epochs):
             y_pred = self.model(X)
@@ -48,12 +48,14 @@ class Trainer:
             self.optimizer.step()
             if epoch % log_every == 0:
                 print(f"epoch {epoch:3d}: loss={loss.item():.4f}")
-                print(f"epoch {epoch:3d}: acc={self.evaluate(X,y):.4f}")
+
 
     def evaluate(self,X,y):
         with torch.no_grad():
             pred = self.model(X).argmax(dim=1)
             acc = (pred == y).float().mean()
+            print(pred)
+            print(X)
         return acc
 
 
@@ -64,4 +66,8 @@ class Trainer:
 if __name__ == '__main__':
     model = Net()#神经网络层次
     trainer = Trainer(model)
-    trainer.train(X_train,y_train,epochs=10)
+    trainer.train(X_train,y_train,tt=10)
+    print(trainer.evaluate(X_test,y_test))
+
+
+
