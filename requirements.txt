@@ -1,0 +1,28 @@
+# ============================================================
+#  CV 深度学习课程 · Python 依赖清单
+#
+#  用法（先激活环境，再执行）：
+#     pip install -r requirements.txt
+#
+#  ⚠️ 注意：torch / torchvision 故意不写在这里！
+#  原因：CUDA 版 torch 必须从 PyTorch 官方源安装（要加 --index-url 指定），
+#  如果写进本文件，pip 会从默认源 PyPI 悄悄装成 CPU 版，等于白装。
+#  请按《使用说明》单独执行下面这句（NVIDIA 显卡）：
+#     pip install torch torchvision --index-url https://download.pytorch.org/whl/cu118
+#  没有 NVIDIA 显卡的话用：
+#     pip install torch torchvision
+#
+#  另外：第 16 课起的 YOLOv8 需要 ultralytics，也单独装（见使用说明）：
+#     pip install ultralytics
+# ============================================================
+
+# ---- 数值计算 & 图像处理（第 1~7 课，主线①）----
+numpy
+opencv-python
+matplotlib
+
+# ---- 机器学习 & 内置手写数字数据集（第 6、12 课用 sklearn 加载数据）----
+scikit-learn
+
+# ---- 交互式笔记本（跑 .ipynb 必需）----
+jupyter
